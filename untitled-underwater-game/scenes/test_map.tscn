@@ -43,6 +43,35 @@ size = Vector2(1024, 1024)
 subdivide_width = 1024
 subdivide_depth = 1024
 
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_e13ah"]
+lifetime_randomness = 0.1
+emission_shape_scale = Vector3(20, 20, 5)
+emission_shape = 3
+emission_box_extents = Vector3(1, 1, 1)
+spread = 180.0
+initial_velocity_min = 0.19999999
+initial_velocity_max = 1.0
+gravity = Vector3(0, 0, 0)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_e151g"]
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_lnpfs"]
+material = SubResource("StandardMaterial3D_e151g")
+size = Vector2(0.03, 0.03)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pw728"]
+transparency = 1
+no_depth_test = true
+albedo_color = Color(0.34901962, 1, 1, 0.19607843)
+
+[sub_resource type="QuadMesh" id="QuadMesh_2d0f3"]
+material = SubResource("StandardMaterial3D_pw728")
+size = Vector2(0.3, 0.3)
+
 [node name="TestMap" type="Node3D" unique_id=1311249851]
 
 [node name="Env" type="Node3D" parent="." unique_id=955323700]
@@ -70,13 +99,27 @@ mesh = SubResource("PlaneMesh_e13ah")
 
 [node name="Submarine" parent="." unique_id=795292559 instance=ExtResource("2_fn2sa")]
 
+[node name="GPUParticles3D" type="GPUParticles3D" parent="Submarine" unique_id=1874445224]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -7)
+amount = 600
+lifetime = 5.0
+fixed_fps = 15
+process_material = SubResource("ParticleProcessMaterial_e13ah")
+draw_pass_1 = SubResource("QuadMesh_lnpfs")
+
 [node name="FollowCam" parent="." unique_id=2038270964 node_paths=PackedStringArray("target") instance=ExtResource("3_bdpbv")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 5)
 target = NodePath("../Submarine")
 
-[node name="UnderwaterCheck" type="Node3D" parent="FollowCam" unique_id=947147771 node_paths=PackedStringArray("world_environment", "water")]
+[node name="UnderwaterCheck" type="Node3D" parent="FollowCam" unique_id=947147771 node_paths=PackedStringArray("world_environment", "water", "camera_filter")]
 script = ExtResource("7_pw728")
 world_environment = NodePath("../../Env/WorldEnvironment")
 water = NodePath("../../Terrain/water")
+camera_filter = NodePath("../CameraWaterEffect")
+
+[node name="CameraWaterEffect" type="MeshInstance3D" parent="FollowCam" unique_id=1502587966]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.10099268)
+visible = false
+mesh = SubResource("QuadMesh_2d0f3")
 
 [node name="PhotoPreview" parent="." unique_id=292021336 instance=ExtResource("6_ss0f2")]
