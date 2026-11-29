@@ -10,7 +10,7 @@ var is_looking_at_photo: bool = false
 
 
 func _ready() -> void:
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	#Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	
 	GlobalSignals.looking_at_photo.connect(
 		func(done: bool):

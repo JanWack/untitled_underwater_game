@@ -40,8 +40,8 @@ point_count = 4
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_e13ah"]
 size = Vector2(1024, 1024)
-subdivide_width = 1024
-subdivide_depth = 1024
+subdivide_width = 512
+subdivide_depth = 512
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_e13ah"]
 lifetime_randomness = 0.1

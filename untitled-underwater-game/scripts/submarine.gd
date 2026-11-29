@@ -8,6 +8,7 @@ class_name Submarine
 @export var main_prop_base: Node3D
 @export var photo_camera: Camera3D
 @export var cross: Control
+@export var virtual_joystick: VirtualJoystick
 
 # Constants
 const SPEED: float = 5.0
@@ -26,6 +27,8 @@ var turn_velocity: Vector2 = Vector2.ZERO
 var main_propeller_speed: float = 0.0
 var left_propeller_speed: float = 0.0
 var right_propeller_speed: float = 0.0
+
+var gas: bool = false
 
 var tween: Tween
 
@@ -52,8 +55,8 @@ func _physics_process(delta: float) -> void:
 	
 	var velocity_dir: float = 0.0
 	if not photo_camera.current:
-		if Input.is_action_pressed("gas"): velocity_dir += 1.0
-		if Input.is_action_pressed("break"): velocity_dir -= 1.0
+		if gas: velocity_dir += 1.0
+		else: velocity_dir = 0.0
 	
 	forward_speed = move_toward(forward_speed, velocity_dir * SPEED, ACCELERATION * delta)
 	velocity = -global_transform.basis.z * forward_speed
@@ -89,3 +92,11 @@ func switch_to_photo_camera(switch: bool) -> void:
 		photo_camera.current = true
 	else:
 		cross.hide()
+
+
+func _on_virtual_joystick_pressed() -> void:
+	gas = true
+
+
+func _on_virtual_joystick_released(_input_vector: Vector2) -> void:
+	gas = false
