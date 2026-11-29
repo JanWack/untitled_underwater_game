@@ -7,8 +7,8 @@
 [resource]
 render_priority = 0
 shader = ExtResource("1_water")
-shader_parameter/shallow_color = Color(0.009336307, 0.114095114, 0.23800987, 0.9411765)
-shader_parameter/deep_color = Color(0.0043511824, 0.06440116, 0.15024424, 0.9411765)
+shader_parameter/shallow_color = Color(0.007843138, 0.36862746, 0.38431373, 0.9411765)
+shader_parameter/deep_color = Color(0.009429464, 0.11491146, 0.41501045, 0.9411765)
 shader_parameter/depth_distance = 25.00000118424012
 shader_parameter/foam_color = Color(0.96, 0.98, 1, 1)
 shader_parameter/foam_width = 0.2
