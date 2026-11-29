@@ -15,7 +15,9 @@ var center_offset: Vector2
 var rand: RandomNumberGenerator = RandomNumberGenerator.new()
 var st: SurfaceTool = SurfaceTool.new()
 
-var terrain_meshes: Array[MeshInstance3D]
+var coral: PackedScene = preload("res://assets/flora/CoralPlant.fbx")
+var kelp: PackedScene = preload("res://assets/flora/Kelp.fbx")
+var sponge: PackedScene = preload("res://assets/flora/TubeSponge.fbx")
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -30,6 +32,8 @@ func _ready() -> void:
 	plane.size = noise_image.get_size() * length_multiplier
 	
 	generate_terrain()
+	
+	decorate_floor()
 
 func generate_terrain() -> void:
 	var map_size: Vector2 = noise_image.get_size()
@@ -110,6 +114,43 @@ func get_vertex_point(x: int, y: int) -> Vector3:
 func get_vertex_color(x: int, y: int) -> Color:
 	return color_gradient.sample(noise_image.get_pixel(x, y).r)# + Color.WHITE_SMOKE*abs(rand.randf_range(0, 0.01))
 
+
+func decorate_floor() -> void:
+	for i in range(2000):
+		var random_x: float = rand.randf_range(0, height_map.get_size().x - 1)
+		var random_y: float = rand.randf_range(0, height_map.get_size().y - 1)
+		var random_plant: int = rand.randi_range(1, 5)
+		var corner1: Vector3 = get_vertex_point(floor(random_x), floor(random_y))
+		var corner2: Vector3 = get_vertex_point(floor(random_x), ceil(random_y))
+		var corner3: Vector3 = get_vertex_point(ceil(random_x), floor(random_y))
+		var corner4: Vector3 = get_vertex_point(ceil(random_x), ceil(random_y))
+		var middle1: Vector3 = lerp(corner1,corner2,(random_y - floor(random_y)))
+		var middle2: Vector3 = lerp(corner3,corner4,(random_y - floor(random_y)))
+		var center: Vector3 = lerp(middle1,middle2,(random_x - floor(random_x))) 
+		
+		var instance_variation = randf_range(0.5,1)
+		var plant_scale = Vector3(instance_variation, instance_variation, instance_variation)
+		var plant_rotation = instance_variation * PI * 4
+		
+		var plant: Node
+		match random_plant:
+			1:
+				plant = coral.instantiate()
+			2:
+				plant = coral.instantiate()
+			3:
+				plant = coral.instantiate()
+				plant_scale *= 2
+			4:
+				plant = kelp.instantiate()
+			5:
+				plant = sponge.instantiate()
+				plant_scale /= 2
+		
+		add_child(plant)
+		plant.position = center
+		plant.scale = plant_scale
+		plant.rotate_y(plant_rotation)
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:

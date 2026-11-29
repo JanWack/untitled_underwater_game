@@ -4,8 +4,10 @@
 [ext_resource type="PackedScene" uid="uid://bwtv6nod8ovtg" path="res://scenes/submarine.tscn" id="2_fn2sa"]
 [ext_resource type="Script" uid="uid://ckkp8j21wg3lf" path="res://scripts/terrain/terrain_generation.gd" id="3_57l66"]
 [ext_resource type="PackedScene" uid="uid://duq6hibgixvvv" path="res://scenes/follow_cam.tscn" id="3_bdpbv"]
+[ext_resource type="Material" uid="uid://vupq4xdw4cs4" path="res://assets/water/water_material.tres" id="4_kddbv"]
 [ext_resource type="FastNoiseLite" uid="uid://bdr8a2vsj1bix" path="res://assets/terrain/terrain_noise.tres" id="4_p21b5"]
 [ext_resource type="PackedScene" uid="uid://dy1gwvxdmw15x" path="res://scenes/photo_preview.tscn" id="6_ss0f2"]
+[ext_resource type="Script" uid="uid://cop2gekiilgn8" path="res://scripts/underwater_check.gd" id="7_pw728"]
 
 [sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_57l66"]
 panorama = ExtResource("1_6ulkd")
@@ -17,6 +19,9 @@ sky_material = SubResource("PanoramaSkyMaterial_57l66")
 background_mode = 2
 sky = SubResource("Sky_6ulkd")
 glow_enabled = true
+fog_mode = 1
+fog_light_color = Color(9.1448425e-07, 0.29783505, 0.49137104, 1)
+fog_density = 1.0
 
 [sub_resource type="NoiseTexture2D" id="NoiseTexture2D_fn2sa"]
 width = 128
@@ -33,13 +38,39 @@ colors = PackedColorArray(0, 0, 0, 1, 0.18565181, 0.1856474, 0.16217089, 1, 0.40
 _data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.80499995, 0), 0.0, 0.0, 0, 0, Vector2(0.91999996, 0.92134833), 4.14866, 4.14866, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
 point_count = 4
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2d0f3"]
-transparency = 1
-albedo_color = Color(0.54901963, 1, 1, 0.15686275)
-
 [sub_resource type="PlaneMesh" id="PlaneMesh_e13ah"]
-material = SubResource("StandardMaterial3D_2d0f3")
 size = Vector2(1024, 1024)
+subdivide_width = 1024
+subdivide_depth = 1024
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_e13ah"]
+lifetime_randomness = 0.1
+emission_shape_scale = Vector3(20, 20, 5)
+emission_shape = 3
+emission_box_extents = Vector3(1, 1, 1)
+spread = 180.0
+initial_velocity_min = 0.19999999
+initial_velocity_max = 1.0
+gravity = Vector3(0, 0, 0)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_e151g"]
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_lnpfs"]
+material = SubResource("StandardMaterial3D_e151g")
+size = Vector2(0.03, 0.03)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pw728"]
+transparency = 1
+no_depth_test = true
+albedo_color = Color(0.34901962, 1, 1, 0.19607843)
+
+[sub_resource type="QuadMesh" id="QuadMesh_2d0f3"]
+material = SubResource("StandardMaterial3D_pw728")
+size = Vector2(0.3, 0.3)
 
 [node name="TestMap" type="Node3D" unique_id=1311249851]
 
@@ -63,12 +94,32 @@ max_depth = 40.0
 island_height_cutoff = SubResource("Curve_p21b5")
 
 [node name="water" type="MeshInstance3D" parent="Terrain" unique_id=117240933]
+material_override = ExtResource("4_kddbv")
 mesh = SubResource("PlaneMesh_e13ah")
 
 [node name="Submarine" parent="." unique_id=795292559 instance=ExtResource("2_fn2sa")]
 
+[node name="GPUParticles3D" type="GPUParticles3D" parent="Submarine" unique_id=1874445224]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -7)
+amount = 600
+lifetime = 5.0
+fixed_fps = 15
+process_material = SubResource("ParticleProcessMaterial_e13ah")
+draw_pass_1 = SubResource("QuadMesh_lnpfs")
+
 [node name="FollowCam" parent="." unique_id=2038270964 node_paths=PackedStringArray("target") instance=ExtResource("3_bdpbv")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 5)
 target = NodePath("../Submarine")
+
+[node name="UnderwaterCheck" type="Node3D" parent="FollowCam" unique_id=947147771 node_paths=PackedStringArray("world_environment", "water", "camera_filter")]
+script = ExtResource("7_pw728")
+world_environment = NodePath("../../Env/WorldEnvironment")
+water = NodePath("../../Terrain/water")
+camera_filter = NodePath("../CameraWaterEffect")
+
+[node name="CameraWaterEffect" type="MeshInstance3D" parent="FollowCam" unique_id=1502587966]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.10099268)
+visible = false
+mesh = SubResource("QuadMesh_2d0f3")
 
 [node name="PhotoPreview" parent="." unique_id=292021336 instance=ExtResource("6_ss0f2")]
